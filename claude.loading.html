@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Spark Loading</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.spark {
+  position: relative;
+  width: 216px;
+  height: 216px;
+  --color: #DF8060;
+}
+
+.ray {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+
+  width: var(--length);
+  height: var(--thickness);
+
+  background: var(--color);
+  border-radius: 999px;
+
+  transform-origin: 0 50%;
+  opacity: 1;
+
+  will-change: transform;
+}
+
+.label {
+  color: #A39A90;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ray {
+    animation: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="demo">
+  <div class="spark" id="spark"></div>
+  <div class="label">Claude is thinking...</div>
+</div>
+
+<script>
+(() => {
+  const spark = document.getElementById('spark');
+
+  const PERIOD = 2;
+  const TAU = Math.PI * 2;
+
+  const MIN_SCALE = 0.3;
+  const MAX_SCALE = 1;
+
+  // 12 根星芒
+  const configs = [
+    { angle: 351, length: 108, thickness: 16 },
+    { angle: 281, length: 105, thickness: 12 },
+    { angle: 312, length: 106, thickness: 23 },
+    { angle: 12,  length: 108, thickness: 17 },
+    { angle: 40,  length: 104, thickness: 15 },
+    { angle: 59,  length: 103, thickness: 17 },
+    { angle: 93,  length: 104, thickness: 22 },
+    { angle: 122, length: 104, thickness: 18 },
+    { angle: 146, length: 101, thickness: 17 },
+    { angle: 181, length: 108, thickness: 17 },
+    { angle: 215, length: 106, thickness: 16 },
+    { angle: 244, length: 108, thickness: 22 }
+  ];
+
+  const rays = configs.map((config, index) => {
+    const el = document.createElement('div');
+
+    el.className = 'ray';
+
+    el.style.setProperty(
+      '--length',
+      config.length + 'px'
+    );
+
+    el.style.setProperty(
+      '--thickness',
+      config.thickness + 'px'
+    );
+
+    spark.appendChild(el);
+
+    return {
+      el,
+      angle: config.angle,
+      phase: index / configs.length * TAU
+    };
+  });
+
+  function animate(timestamp) {
+    const time = timestamp / 1000;
+
+    rays.forEach(ray => {
+      const wave = Math.sin(
+        time / PERIOD * TAU + ray.phase
+      );
+
+      // 30% ~ 100%
+      const progress = (wave + 1) / 2;
+
+      const scale =
+        MIN_SCALE +
+        progress * (MAX_SCALE - MIN_SCALE);
+
+      ray.el.style.transform = `
+        translateY(-50%)
+        rotate(${ray.angle}deg)
+        scaleX(${scale})
+      `;
+
+      ray.el.style.opacity = 1;
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+})();
+</script>
+
+</body>
+</html>
